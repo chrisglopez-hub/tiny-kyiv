@@ -1,0 +1,26 @@
+{
+  "name": "tiny-kyiv",
+  "version": "1.0.0",
+  "description": "Tiny Kyiv — live map of downtown Kyiv",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node server/index.js",
+    "dev": "node build.mjs && node server/index.js"
+  },
+  "type": "module",
+  "dependencies": {
+    "@deck.gl/core": "^9.4.2",
+    "@deck.gl/geo-layers": "^9.4.2",
+    "@deck.gl/layers": "^9.4.2",
+    "@deck.gl/mapbox": "^9.4.2",
+    "fflate": "^0.8.4",
+    "gtfs-realtime-bindings": "^3.0.0",
+    "maplibre-gl": "^6.23.0",
+    "pngjs": "^7.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "puppeteer-core": "^26.3.0"
+  },
+  "private": true
+}

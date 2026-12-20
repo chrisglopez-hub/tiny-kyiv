@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07090f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Downtown Kyiv moving right now: every Kyivpastrans tram, trolleybus and bus from live GPS.">
+<title>Tiny Kyiv</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/dist/maplibre-gl.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="map" aria-label="Map of Kyiv"></div>
+
+<header id="top">
+  <div class="brand">
+    <span id="live-dot" class="dot" aria-hidden="true"></span>
+    <h1>Tiny Kyiv</h1>
+    <span id="clock" class="clock" title="Kyiv time">--:--</span>
+  </div>
+  <div id="modeline" class="modeline">Connecting to live feed…</div>
+</header>
+
+<section id="counter" class="glass" aria-live="polite">
+  <button id="counter-toggle" class="counter-row" aria-expanded="false" aria-controls="counter-more" title="What is moving right now">
+    <span class="chip tram"><i></i><b id="c-tram">–</b></span>
+    <span class="chip trolleybus"><i></i><b id="c-trolleybus">–</b></span>
+    <span class="chip bus"><i></i><b id="c-bus">–</b></span>
+    <span class="chip total"><b id="c-total">–</b><small>moving</small></span>
+  </button>
+  <div id="counter-more" class="counter-more" hidden>
+    <table>
+      <thead><tr><th></th><th>on the road</th><th>moving now</th></tr></thead>
+      <tbody>
+        <tr><td><span class="sw tram"></span>Trams</td><td id="a-tram">–</td><td id="m-tram">–</td></tr>
+        <tr><td><span class="sw trolleybus"></span>Trolleybuses</td><td id="a-trolleybus">–</td><td id="m-trolleybus">–</td></tr>
+        <tr><td><span class="sw bus"></span>Buses</td><td id="a-bus">–</td><td id="m-bus">–</td></tr>
+        <tr class="sum"><td>All Kyivpastrans</td><td id="a-all">–</td><td id="m-all">–</td></tr>
+      </tbody>
+    </table>
+    <div class="more-line"><span class="sw cam"></span>Webcams live now: <b id="c-cams">–</b></div>
+    <div class="more-line"><span class="sw rain"></span>Rain &amp; clouds frame: <b id="c-rain">–</b></div>
+    <div class="more-line dim">Metro: timetable only — no live feed exists. Sky: empty.</div>
+    <div class="more-line dim">“Moving” = changed position in its last GPS report window. Sources: <a href="#" id="open-about">about the data</a></div>
+  </div>
+</section>
+
+<nav id="controls" aria-label="Map controls">
+  <button id="btn-home" class="ctl" title="Home: Khreshchatyk" aria-label="Center on Khreshchatyk">
+    <svg viewBox="0 0 24 24"><path d="M3 11.2 12 4l9 7.2"/><path d="M5.5 9.6V20h13V9.6"/><path d="M10 20v-5h4v5"/></svg>
+  </button>
+  <button id="btn-tilt" class="ctl" title="Tilt to 3D" aria-label="Toggle 3D tilt" aria-pressed="false">
+    <span class="ctl-text">3D</span>
+  </button>
+  <button id="btn-compass" class="ctl" title="Reset north" aria-label="Reset north">
+    <svg viewBox="0 0 24 24" id="compass-needle"><path d="M12 3l3.2 9H8.8z" class="n"/><path d="M12 21l-3.2-9h6.4z" class="s"/></svg>
+  </button>
+  <button id="btn-layers" class="ctl" title="Layers" aria-label="Layers" aria-expanded="false" aria-controls="layers">
+    <svg viewBox="0 0 24 24"><path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="M2.5 12.5 12 17.5l9.5-5"/><path d="M2.5 16.5 12 21.5l9.5-5"/></svg>
+  </button>
+  <button id="btn-replay" class="ctl" title="Replay the last hour" aria-label="Replay the last hour">
+    <svg viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 4v5h5"/><path d="M12 7.5V12l3 2"/></svg>
+  </button>
+</nav>
+
+<div id="metro-badge" class="badge" title="The Kyiv Metro publishes no live train positions">
+  <span class="metro-dots"><i class="m1"></i><i class="m2"></i><i class="m3"></i></span> Metro · timetable only, not live
+</div>
+
+<div id="autopilot" class="pill" hidden>Autopilot · touch the map to take over</div>
+
+<section id="layers" class="glass panel" hidden aria-label="Layers">
+  <div class="panel-head"><h2>Layers</h2><button class="x" data-close="layers" aria-label="Close">×</button></div>
+  <label class="tog"><input type="checkbox" data-layer="tram" checked><span class="sw tram"></span>Trams <small>live GPS</small></label>
+  <label class="tog"><input type="checkbox" data-layer="trolleybus" checked><span class="sw trolleybus"></span>Trolleybuses <small>live GPS</small></label>
+  <label class="tog"><input type="checkbox" data-layer="bus" checked><span class="sw bus"></span>Buses <small>live GPS</small></label>
+  <label class="tog"><input type="checkbox" data-layer="trails" checked><span class="sw trail"></span>Fading trails</label>
+  <label class="tog"><input type="checkbox" data-layer="labels" checked><span class="sw lbl">12</span>Route numbers <small>when zoomed in</small></label>
+  <label class="tog"><input type="checkbox" data-layer="metro" checked><span class="sw metro"></span>Metro <small>timetable only, not live</small></label>
+  <label class="tog"><input type="checkbox" data-layer="cams" checked><span class="sw cam"></span>Webcams</label>
+  <label class="tog"><input type="checkbox" data-layer="radar" checked><span class="sw rain"></span>Rain &amp; clouds <small>satellite, 15-min frames</small></label>
+  <label class="tog"><input type="checkbox" data-layer="buildings" checked><span class="sw bld"></span>3D buildings</label>
+  <label class="tog"><input type="checkbox" data-layer="rings"><span class="sw ring"></span>Distance rings</label>
+  <label class="tog"><input type="checkbox" data-layer="autopilot" checked><span class="sw ap"></span>Autopilot after 1 min idle</label>
+</section>
+
+<section id="sheet" class="glass panel sheet" hidden aria-live="polite">
+  <div class="grab" aria-hidden="true"></div>
+  <button class="x" data-close="sheet" aria-label="Close">×</button>
+  <div id="sheet-body"></div>
+</section>
+
+<section id="replay" class="glass panel" hidden aria-label="Replay">
+  <div class="replay-top">
+    <button id="rp-play" class="rbtn" aria-label="Pause">❚❚</button>
+    <div class="rp-time"><b id="rp-clock">--:--</b><small id="rp-range">loading history…</small></div>
+    <div class="speeds" role="group" aria-label="Replay speed">
+      <button class="spd" data-speed="20">×20</button>
+      <button class="spd on" data-speed="60">×60</button>
+      <button class="spd" data-speed="180">×180</button>
+    </div>
+    <button id="rp-live" class="rbtn live" aria-label="Back to live">LIVE</button>
+  </div>
+  <input id="rp-scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="Replay position">
+</section>
+
+<div id="toast" role="status"></div>
+
+<script type="module" src="/dist/app.js"></script>
+</body>
+</html>
